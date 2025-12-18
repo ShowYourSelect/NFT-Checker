@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TON Калькулятор</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ton-purple: #8C64FF;
+            --ton-dark: #1A132D;
+            --ton-card: #251D3A;
+            --ton-text: #E0D6FF;
+            --ton-border: #4A3D7A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #110B2B 0%, #1E153A 100%);
+            color: var(--ton-text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(140, 100, 255, 0.15);
+            padding: 12px 24px;
+            border-radius: 16px;
+            border: 1px solid var(--ton-border);
+            margin-bottom: 15px;
+        }
+
+        .ton-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--ton-purple);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #8C64FF, #D98CFF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .calculator {
+            background: var(--ton-card);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--ton-border);
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .ton-input {
+            width: 100%;
+            padding: 18px;
+            background: rgba(30, 23, 50, 0.7);
+            border: 2px solid var(--ton-border);
+            border-radius: 16px;
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .ton-input:focus {
+            border-color: var(--ton-purple);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-card {
+            background: rgba(30, 23, 50, 0.7);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--ton-border);
+            transition: transform 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--ton-purple);
+        }
+
+        .currency {
+            font-size: 1.1rem;
+            color: #B0A4D9;
+            margin-bottom: 8px;
+        }
+
+        .amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #8C64FF, #FF7ED4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .history-section {
+            background: var(--ton-card);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--ton-border);
+            height: fit-content;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--ton-border);
+        }
+
+        .history-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--ton-border);
+        }
+
+        .history-amount {
+            font-weight: 600;
+            color: var(--ton-purple);
+        }
+
+        .history-date {
+            font-size: 0.85rem;
+            color: #B0A4D9;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #FF6B6B;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #B0A4D9;
+        }
+
+        .disclaimer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: #8A7FAC;
+            border-top: 1px solid var(--ton-border);
+            margin-top: 20px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(140, 100, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(140, 100, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(140, 100, 255, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="ton-icon">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <h1>TON Калькулятор</h1>
+            </div>
+            <p>Мгновенный расчет стоимости TON в реальном времени</p>
+        </header>
+
+        <div class="main-content">
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="tonAmount">Введите количество TON</label>
+                    <input type="number" id="tonAmount" class="ton-input pulse" placeholder="0.0" step="0.01">
+                </div>
+
+                <div class="results">
+                    <div class="result-card">
+                        <div class="currency">RUB</div>
+                        <div class="amount" id="resultRUB">0.00 ₽</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="currency">USD</div>
+                        <div class="amount" id="resultUSD">$0.00</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="currency">EUR</div>
+                        <div class="amount" id="resultEUR">€0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <div class="section-title">
+                    <h2>История расчетов</h2>
+                    <button id="clearHistory" class="delete-btn" title="Очистить историю">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="history-list" id="historyList">
+                    <!-- История будет добавляться здесь -->
+                </div>
+
+                <div class="status-bar" id="statusBar">
+                    Обновление курса каждые 60 секунд
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <p>Данные обновляются автоматически. Курсы взяты с CoinGecko API. Погрешность может составлять до 1%. Сделано: @Sollidar. Все права защищены!</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const tonInput = document.getElementById('tonAmount');
+        const resultRUB = document.getElementById('resultRUB');
+        const resultUSD = document.getElementById('resultUSD');
+        const resultEUR = document.getElementById('resultEUR');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistory');
+        const statusBar = document.getElementById('statusBar');
+
+        // State
+        let rates = {
+            rub: 0,
+            usd: 0,
+            eur: 0
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            fetchRates();
+            setInterval(fetchRates, 60000); // Update every minute
+
+            // Event listeners
+            tonInput.addEventListener('input', calculateResults);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+        });
+
+        // Fetch current rates from CoinGecko
+        async function fetchRates() {
+            try {
+                statusBar.textContent = 'Обновление курсов...';
+                statusBar.classList.add('pulse');
+
+                const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=rub,usd,eur');
+                const data = await response.json();
+
+                if (data['the-open-network']) {
+                    rates = {
+                        rub: data['the-open-network'].rub,
+                        usd: data['the-open-network'].usd,
+                        eur: data['the-open-network'].eur
+                    };
+
+                    // Update status bar
+                    const now = new Date();
+                    statusBar.textContent = `Последнее обновление: ${now.toLocaleTimeString()}`;
+                    statusBar.classList.remove('pulse');
+
+                    // Recalculate if input has value
+                    if (tonInput.value) {
+                        calculateResults();
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching rates:', error);
+                statusBar.textContent = 'Ошибка обновления курсов. Повтор через 60 сек';
+                statusBar.classList.add('pulse');
+            }
+        }
+
+        // Calculate results based on input
+        function calculateResults() {
+            const amount = parseFloat(tonInput.value) || 0;
+
+            if (amount > 0 && rates.rub && rates.usd && rates.eur) {
+                const rub = (amount * rates.rub).toLocaleString('ru-RU', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                const usd = (amount * rates.usd).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                const eur = (amount * rates.eur).toLocaleString('de-DE', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                resultRUB.textContent = `${rub} ₽`;
+                resultUSD.textContent = `$${usd}`;
+                resultEUR.textContent = `€${eur}`;
+
+                // Save to history
+                saveToHistory(amount, rub, usd, eur);
+            } else {
+                resultRUB.textContent = '0.00 ₽';
+                resultUSD.textContent = '$0.00';
+                resultEUR.textContent = '€0.00';
+            }
+        }
+
+        // Save calculation to history
+        function saveToHistory(amount, rub, usd, eur) {
+            const now = new Date();
+            const historyItem = {
+                id: Date.now(),
+                amount: amount,
+                rub: rub,
+                usd: usd,
+                eur: eur,
+                date: now.toLocaleString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            // Get existing history
+            let history = JSON.parse(localStorage.getItem('tonHistory') || '[]');
+
+            // Add new item to beginning
+            history.unshift(historyItem);
+
+            // Keep only last 20 items
+            if (history.length > 20) {
+                history = history.slice(0, 20);
+            }
+
+            // Save to localStorage
+            localStorage.setItem('tonHistory', JSON.stringify(history));
+
+            // Update UI
+            loadHistory();
+        }
+
+        // Load history from localStorage
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('tonHistory') || '[]');
+            historyList.innerHTML = '';
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-item" style="justify-content:center;padding:20px;color:#8A7FAC">История пуста</div>';
+                return;
+            }
+
+            history.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'history-item';
+                itemElement.innerHTML = `
+                    <div>
+                        <div class="history-amount">${item.amount.toFixed(2)} TON</div>
+                        <div class="history-date">${item.date}</div>
+                    </div>
+                    <div>
+                        <div>${item.rub} ₽</div>
+                        <button class="delete-btn" data-id="${item.id}" title="Удалить">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                historyList.appendChild(itemElement);
+            });
+
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute('data-id');
+                    removeFromHistory(id);
+                });
+            });
+        }
+
+        // Remove item from history
+        function removeFromHistory(id) {
+            let history = JSON.parse(localStorage.getItem('tonHistory') || '[]');
+            history = history.filter(item => item.id != id);
+            localStorage.setItem('tonHistory', JSON.stringify(history));
+            loadHistory();
+        }
+
+        // Clear entire history
+        function clearHistory() {
+            if (confirm('Очистить всю историю расчетов?')) {
+                localStorage.removeItem('tonHistory');
+                loadHistory();
+            }
+        }
+
+        // Initial fetch after 1 second to allow DOM to load
+        setTimeout(fetchRates, 1000);
+    </script>
+</body>
+</html>
